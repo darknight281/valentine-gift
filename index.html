@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Valentine's Day</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@400;700&display=swap');
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050510;
+    }
+
+    /* ==================== CANVAS LAYER ==================== */
+    #fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* ==================== HEARTS LAYER ==================== */
+    .hearts-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+      visibility: hidden;
+    }
+
+    .hearts-container.active {
+      visibility: visible;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -60px;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(1);
+        opacity: var(--heart-opacity, 0.7);
+      }
+      15% {
+        transform: translateY(-15vh) rotate(8deg) translateX(15px) scale(1.05);
+      }
+      30% {
+        transform: translateY(-30vh) rotate(-6deg) translateX(-10px) scale(0.95);
+      }
+      50% {
+        transform: translateY(-50vh) rotate(10deg) translateX(20px) scale(1.08);
+      }
+      70% {
+        transform: translateY(-70vh) rotate(-8deg) translateX(-15px) scale(1);
+      }
+      85% {
+        transform: translateY(-85vh) rotate(5deg) translateX(10px) scale(0.95);
+        opacity: calc(var(--heart-opacity, 0.7) * 0.5);
+      }
+      100% {
+        transform: translateY(-115vh) rotate(-3deg) translateX(-5px) scale(0.9);
+        opacity: 0;
+      }
+    }
+
+    /* ==================== SCENE LAYER ==================== */
+    .scene {
+      position: fixed;
+      bottom: 2%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      pointer-events: none;
+      width: min(700px, 92vw);
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .scene.active {
+      visibility: visible;
+      animation: fadeIn 1.5s ease-out 0.5s forwards;
+    }
+
+    .scene svg {
+      width: 100%;
+      height: auto;
+    }
+
+    /* SVG Character Animations */
+    .pooh-group {
+      animation: poohBounce 2s ease-in-out infinite;
+    }
+
+    .kitty-group {
+      animation: kittyBounce 2.5s ease-in-out infinite 0.5s;
+    }
+
+    .pooh-arm {
+      animation: armWave 1.8s ease-in-out infinite 1.5s;
+      transform-origin: 230px 295px;
+    }
+
+    .tulip-group {
+      animation: tulipSway 3s ease-in-out infinite;
+      transform-origin: 400px 380px;
+    }
+
+    .sparkle {
+      animation: sparkle 1.8s ease-in-out infinite;
+    }
+    .sparkle:nth-child(2) { animation-delay: 0.4s; }
+    .sparkle:nth-child(3) { animation-delay: 0.8s; }
+    .sparkle:nth-child(4) { animation-delay: 1.2s; }
+
+    .kitty-bow {
+      animation: bowWiggle 3s ease-in-out infinite;
+      transform-origin: 540px 185px;
+    }
+
+    @keyframes poohBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes kittyBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes armWave {
+      0%, 100% { transform: rotate(0deg); }
+      40% { transform: rotate(-10deg); }
+      60% { transform: rotate(-10deg); }
+    }
+
+    @keyframes tulipSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    @keyframes bowWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(4deg); }
+      75% { transform: rotate(-4deg); }
+    }
+
+    /* ==================== MESSAGE LAYER ==================== */
+    .message-overlay {
+      position: fixed;
+      top: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 4;
+      pointer-events: none;
+      width: min(600px, 88vw);
+      visibility: hidden;
+    }
+
+    .message-overlay.active {
+      visibility: visible;
+    }
+
+    .title {
+      font-family: 'Great Vibes', 'Dancing Script', 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: clamp(2rem, 7vw, 4.2rem);
+      color: #ffd700;
+      text-shadow:
+        0 0 10px rgba(255, 215, 0, 0.6),
+        0 0 30px rgba(255, 215, 0, 0.4),
+        0 0 50px rgba(255, 215, 0, 0.2);
+      opacity: 0;
+      animation: fadeInDown 2s ease-out 1s forwards, pulseGlow 3s ease-in-out 3s infinite;
+      line-height: 1.3;
+    }
+
+    .love-message-wrapper {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 20px;
+      padding: 16px 24px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 105, 180, 0.15);
+      opacity: 0;
+      animation: fadeIn 1s ease-out 2.2s forwards;
+    }
+
+    .love-message {
+      font-family: 'Dancing Script', 'Segoe Script', cursive;
+      font-size: clamp(0.95rem, 2.8vw, 1.5rem);
+      color: #fff;
+      text-shadow: 0 0 8px rgba(255, 105, 180, 0.4);
+      line-height: 1.6;
+      min-height: 1.6em;
+    }
+
+    .love-message .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.2em;
+      background: #ffd700;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 0.7s step-end infinite;
+    }
+
+    .signature {
+      font-family: 'Great Vibes', 'Dancing Script', 'Brush Script MT', cursive;
+      font-size: clamp(1.1rem, 3.5vw, 1.8rem);
+      color: #ff69b4;
+      text-shadow: 0 0 12px rgba(255, 105, 180, 0.5);
+      margin-top: 14px;
+      opacity: 0;
+    }
+
+    .signature.visible {
+      animation: fadeIn 1.5s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        text-shadow:
+          0 0 10px rgba(255, 215, 0, 0.6),
+          0 0 30px rgba(255, 215, 0, 0.4),
+          0 0 50px rgba(255, 215, 0, 0.2);
+      }
+      50% {
+        text-shadow:
+          0 0 15px rgba(255, 215, 0, 0.8),
+          0 0 40px rgba(255, 215, 0, 0.5),
+          0 0 70px rgba(255, 105, 180, 0.3);
+      }
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* ==================== CLICK HINT ==================== */
+    .click-hint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      font-family: 'Dancing Script', sans-serif;
+      font-size: clamp(0.75rem, 2vw, 0.95rem);
+      color: rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .click-hint.active {
+      visibility: visible;
+      animation: fadeIn 1s ease-out 8s forwards;
+    }
+
+    /* ==================== MUSIC HINT ==================== */
+    .music-hint {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 6;
+      font-family: 'Dancing Script', sans-serif;
+      font-size: clamp(0.8rem, 2.2vw, 1rem);
+      color: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      animation: fadeIn 1s ease-out 2s forwards;
+      transition: opacity 1s ease-out;
+    }
+
+    .music-hint.hidden {
+      opacity: 0 !important;
+      animation: none;
+    }
+
+    .music-note {
+      font-size: 1.3em;
+      animation: musicPulse 1.5s ease-in-out infinite;
+    }
+
+    .music-playing {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 6;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease-in;
+    }
+
+    .music-playing.visible {
+      opacity: 1;
+      animation: musicPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes musicPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 600px) {
+      .scene {
+        bottom: 1%;
+        width: 95vw;
+      }
+      .message-overlay {
+        top: 2%;
+      }
+      .love-message-wrapper {
+        padding: 12px 16px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .scene {
+        bottom: 0;
+        width: min(400px, 50vw);
+      }
+      .message-overlay {
+        top: 2%;
+      }
+      .title {
+        font-size: clamp(1.4rem, 4vw, 2.2rem);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layer 1: Fireworks -->
+  <canvas id="fireworks"></canvas>
+
+  <!-- Layer 2: Character Scene -->
+  <div class="scene">
+    <svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="groundGrad" cx="50%" cy="30%" r="60%">
+          <stop offset="0%" stop-color="#1a5c2a" />
+          <stop offset="100%" stop-color="#0d3318" stop-opacity="0.6" />
+        </radialGradient>
+        <radialGradient id="blush" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff9999" stop-opacity="0.5" />
+          <stop offset="100%" stop-color="#ff9999" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Ground -->
+      <ellipse cx="400" cy="440" rx="380" ry="45" fill="url(#groundGrad)" />
+      <!-- Tiny flowers in the grass -->
+      <circle cx="100" cy="432" r="4" fill="#ff69b4" opacity="0.7" />
+      <circle cx="105" cy="428" r="3" fill="#ff69b4" opacity="0.5" />
+      <circle cx="250" cy="442" r="3.5" fill="#ff4081" opacity="0.6" />
+      <circle cx="550" cy="438" r="4" fill="#ff69b4" opacity="0.7" />
+      <circle cx="700" cy="435" r="3" fill="#ff4081" opacity="0.6" />
+      <circle cx="695" cy="440" r="3.5" fill="#ff69b4" opacity="0.5" />
+
+      <!-- ========== POOH BEAR (left) ========== -->
+      <g class="pooh-group">
+        <!-- Legs / Feet -->
+        <ellipse cx="175" cy="415" rx="28" ry="16" fill="#E8A317" />
+        <ellipse cx="235" cy="415" rx="28" ry="16" fill="#E8A317" />
+
+        <!-- Body -->
+        <ellipse cx="205" cy="340" rx="68" ry="80" fill="#F5C518" />
+
+        <!-- Belly highlight -->
+        <ellipse cx="205" cy="355" rx="40" ry="30" fill="#FFED8A" opacity="0.45" />
+
+        <!-- Red shirt -->
+        <path d="M142 300 Q150 275 205 268 Q260 275 268 300 L272 345 Q205 338 138 345 Z" fill="#CC0000" />
+        <path d="M148 300 Q155 280 205 274 Q255 280 262 300 L265 340 Q205 334 145 340 Z" fill="#DD2222" />
+
+        <!-- Right arm (resting) -->
+        <ellipse cx="142" cy="330" rx="18" ry="38" fill="#F5C518" transform="rotate(10,142,330)" />
+
+        <!-- Left arm + hand (extending toward tulip) -->
+        <g class="pooh-arm">
+          <ellipse cx="280" cy="310" rx="48" ry="18" fill="#F5C518" transform="rotate(-15,260,310)" />
+          <circle cx="318" cy="298" r="16" fill="#F5C518" />
+        </g>
+
+        <!-- Head -->
+        <circle cx="205" cy="215" r="58" fill="#F5C518" />
+
+        <!-- Inner face lighter area -->
+        <ellipse cx="205" cy="225" rx="42" ry="35" fill="#FFDA44" opacity="0.5" />
+
+        <!-- Ears -->
+        <circle cx="155" cy="175" r="22" fill="#F5C518" />
+        <circle cx="155" cy="175" r="14" fill="#DAA520" />
+        <circle cx="255" cy="175" r="22" fill="#F5C518" />
+        <circle cx="255" cy="175" r="14" fill="#DAA520" />
+
+        <!-- Eyes -->
+        <ellipse cx="185" cy="215" rx="6" ry="7" fill="#111" />
+        <ellipse cx="225" cy="215" rx="6" ry="7" fill="#111" />
+        <!-- Eye highlights -->
+        <circle cx="187" cy="213" r="2" fill="#fff" />
+        <circle cx="227" cy="213" r="2" fill="#fff" />
+
+        <!-- Eyebrows -->
+        <path d="M177 204 Q185 199 193 203" stroke="#8B6914" stroke-width="2" fill="none" />
+        <path d="M217 203 Q225 199 233 204" stroke="#8B6914" stroke-width="2" fill="none" />
+
+        <!-- Nose -->
+        <ellipse cx="205" cy="232" rx="10" ry="7" fill="#111" />
+        <ellipse cx="203" cy="230" rx="3" ry="2" fill="#444" opacity="0.5" />
+
+        <!-- Mouth -->
+        <path d="M193 240 Q205 252 217 240" stroke="#111" stroke-width="2" fill="none" />
+
+        <!-- Blush -->
+        <circle cx="170" cy="230" r="10" fill="url(#blush)" />
+        <circle cx="240" cy="230" r="10" fill="url(#blush)" />
+      </g>
+
+      <!-- ========== TULIP (center, near Pooh's hand) ========== -->
+      <g class="tulip-group">
+        <!-- Stem -->
+        <line x1="370" y1="340" x2="370" y2="255" stroke="#228B22" stroke-width="5" stroke-linecap="round" />
+
+        <!-- Leaves -->
+        <path d="M370 310 Q348 290 340 310 Q350 325 370 310" fill="#2E8B57" />
+        <path d="M370 295 Q392 275 400 295 Q390 310 370 295" fill="#2E8B57" />
+
+        <!-- Tulip petals -->
+        <ellipse cx="357" cy="248" rx="16" ry="28" fill="#FF1744" transform="rotate(-12,357,248)" />
+        <ellipse cx="370" cy="242" rx="14" ry="30" fill="#FF4081" />
+        <ellipse cx="383" cy="248" rx="16" ry="28" fill="#FF1744" transform="rotate(12,383,248)" />
+        <!-- Inner tulip depth -->
+        <ellipse cx="370" cy="258" rx="11" ry="10" fill="#C51162" opacity="0.7" />
+        <!-- Petal highlights -->
+        <ellipse cx="363" cy="238" rx="5" ry="12" fill="#FF6090" opacity="0.4" transform="rotate(-8,363,238)" />
+        <ellipse cx="377" cy="238" rx="5" ry="12" fill="#FF6090" opacity="0.4" transform="rotate(8,377,238)" />
+
+        <!-- Sparkles around tulip -->
+        <circle class="sparkle" cx="340" cy="225" r="3" fill="#FFD700" />
+        <circle class="sparkle" cx="400" cy="230" r="2.5" fill="#FFD700" />
+        <circle class="sparkle" cx="355" cy="215" r="2" fill="#FFF" />
+        <circle class="sparkle" cx="390" cy="218" r="2.5" fill="#FFD700" />
+        <circle class="sparkle" cx="370" cy="208" r="2" fill="#FFF8DC" />
+      </g>
+
+      <!-- ========== HELLO KITTY (right) ========== -->
+      <g class="kitty-group">
+        <!-- Feet -->
+        <ellipse cx="555" cy="418" rx="24" ry="14" fill="#FFFFFF" stroke="#555" stroke-width="1.5" />
+        <ellipse cx="615" cy="418" rx="24" ry="14" fill="#FFFFFF" stroke="#555" stroke-width="1.5" />
+
+        <!-- Body -->
+        <ellipse cx="585" cy="360" rx="58" ry="58" fill="#FFFFFF" stroke="#555" stroke-width="1.5" />
+
+        <!-- Pink dress -->
+        <path d="M535 340 Q540 318 585 312 Q630 318 635 340 L640 395 Q585 405 530 395 Z" fill="#FF69B4" stroke="#e55fa0" stroke-width="1" />
+        <!-- Dress detail -->
+        <path d="M555 340 Q585 335 615 340" stroke="#e55fa0" stroke-width="1" fill="none" />
+        <circle cx="585" cy="348" r="4" fill="#FFD700" />
+
+        <!-- Left arm -->
+        <ellipse cx="527" cy="355" rx="16" ry="32" fill="#FFFFFF" stroke="#555" stroke-width="1.5" transform="rotate(15,527,355)" />
+        <!-- Right arm -->
+        <ellipse cx="643" cy="355" rx="16" ry="32" fill="#FFFFFF" stroke="#555" stroke-width="1.5" transform="rotate(-15,643,355)" />
+
+        <!-- Head -->
+        <ellipse cx="585" cy="248" rx="72" ry="62" fill="#FFFFFF" stroke="#555" stroke-width="1.5" />
+
+        <!-- Ears (triangular) -->
+        <polygon points="528,210 518,155 558,198" fill="#FFFFFF" stroke="#555" stroke-width="1.5" />
+        <polygon points="642,210 652,155 612,198" fill="#FFFFFF" stroke="#555" stroke-width="1.5" />
+        <!-- Inner ears -->
+        <polygon points="532,208 524,166 554,200" fill="#FFB6C1" opacity="0.4" />
+        <polygon points="638,208 646,166 616,200" fill="#FFB6C1" opacity="0.4" />
+
+        <!-- Bow (on right ear from Kitty's perspective, left from viewer) -->
+        <g class="kitty-bow">
+          <circle cx="522" cy="178" r="8" fill="#FF1744" />
+          <ellipse cx="510" cy="170" rx="13" ry="9" fill="#FF1744" transform="rotate(-25,510,170)" />
+          <ellipse cx="510" cy="186" rx="13" ry="9" fill="#FF1744" transform="rotate(25,510,186)" />
+          <ellipse cx="534" cy="170" rx="13" ry="9" fill="#FF1744" transform="rotate(25,534,170)" />
+          <ellipse cx="534" cy="186" rx="13" ry="9" fill="#FF1744" transform="rotate(-25,534,186)" />
+          <circle cx="522" cy="178" r="5" fill="#CC0000" />
+        </g>
+
+        <!-- Eyes -->
+        <ellipse cx="563" cy="245" rx="6" ry="7" fill="#111" />
+        <ellipse cx="607" cy="245" rx="6" ry="7" fill="#111" />
+        <!-- Eye highlights -->
+        <circle cx="565" cy="243" r="2" fill="#fff" />
+        <circle cx="609" cy="243" r="2" fill="#fff" />
+
+        <!-- Nose -->
+        <ellipse cx="585" cy="258" rx="5" ry="4" fill="#FFD700" />
+
+        <!-- NO MOUTH (authentic Hello Kitty) -->
+
+        <!-- Whiskers -->
+        <line x1="540" y1="252" x2="510" y2="245" stroke="#555" stroke-width="1.5" />
+        <line x1="540" y1="260" x2="508" y2="260" stroke="#555" stroke-width="1.5" />
+        <line x1="540" y1="268" x2="510" y2="275" stroke="#555" stroke-width="1.5" />
+        <line x1="630" y1="252" x2="660" y2="245" stroke="#555" stroke-width="1.5" />
+        <line x1="630" y1="260" x2="662" y2="260" stroke="#555" stroke-width="1.5" />
+        <line x1="630" y1="268" x2="660" y2="275" stroke="#555" stroke-width="1.5" />
+
+        <!-- Blush -->
+        <circle cx="548" cy="264" r="10" fill="url(#blush)" />
+        <circle cx="622" cy="264" r="10" fill="url(#blush)" />
+      </g>
+
+      <!-- Small hearts between characters -->
+      <text x="430" y="200" font-size="18" fill="#ff69b4" opacity="0.7" class="sparkle">&#x2764;</text>
+      <text x="450" y="180" font-size="14" fill="#ff4081" opacity="0.6" style="animation-delay:0.6s" class="sparkle">&#x2764;</text>
+      <text x="415" y="185" font-size="12" fill="#ff69b4" opacity="0.5" style="animation-delay:1.1s" class="sparkle">&#x2764;</text>
+    </svg>
+  </div>
+
+  <!-- Layer 3: Floating Hearts -->
+  <div class="hearts-container" id="heartsContainer"></div>
+
+  <!-- Layer 4: Message -->
+  <div class="message-overlay">
+    <h1 class="title" id="title"></h1>
+    <div class="love-message-wrapper">
+      <p class="love-message" id="loveMessage"><span class="cursor"></span></p>
+    </div>
+    <p class="signature" id="signature"></p>
+  </div>
+
+  <!-- Click hint -->
+  <!-- Music hints -->
+  <div class="music-hint" id="musicHint"><span class="music-note">&#x1F3B5;</span> tap to play music</div>
+  <div class="music-playing" id="musicPlaying">&#x1F3B6;</div>
+
+  <!-- Click hint -->
+  <div class="click-hint">tap anywhere for fireworks</div>
+
+  <script>
+    // ============================================
+    //  PERSONALIZE YOUR MESSAGE HERE
+    // ============================================
+    const TITLE_TEXT = "Happy Valentine's Day \u2764\uFE0F";
+    const VALENTINE_MESSAGE = "Every moment with you feels like a beautiful dream. You are my Moonpie, my B\u1EA1n nh\u1ECF nh\u00E0 m\u00ECnh, my everything and my Cute Cat. I love you more than words could ever say.";
+    const SIGNATURE_TEXT = "With all my love, Your Bear, Your Binnie \u{1F43B}\u2764\uFE0F";
+
+    // ============================================
+    //  CANVAS SETUP
+    // ============================================
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      drawBackground();
+    }
+
+    function drawBackground() {
+      const grd = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height / 2, 0,
+        canvas.width / 2, canvas.height / 2, canvas.width * 0.8
+      );
+      grd.addColorStop(0, '#0d0d30');
+      grd.addColorStop(0.5, '#080820');
+      grd.addColorStop(1, '#050510');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // ============================================
+    //  VIRAL STREAMING HEART (Instagram/TikTok style)
+    //  Tiny heart-shaped particles continuously stream
+    //  outward from a big heart curve, with glow + pulse
+    // ============================================
+    let bigHeartPhase = 'playing'; // 'playing' -> 'fading' -> 'done'
+    let bigHeartTimer = 0;
+    let bigHeartAlpha = 1;
+
+    // Heart curve: x = 16sin³(t), y = 13cos(t) - 5cos(2t) - 2cos(3t) - cos(4t)
+    function pointOnHeart(t) {
+      return {
+        x: 160 * Math.pow(Math.sin(t), 3),
+        y: -(130 * Math.cos(t) - 50 * Math.cos(2*t) - 20 * Math.cos(3*t) - 10 * Math.cos(4*t)) + 25
+      };
+    }
+
+    // Create a tiny heart-shaped image for each particle (the viral look)
+    const heartImage = (function() {
+      const c = document.createElement('canvas');
+      const x = c.getContext('2d');
+      const size = 12;
+      c.width = size;
+      c.height = size;
+      // Draw a tiny heart shape
+      function to(t) {
+        const p = pointOnHeart(t);
+        return {
+          x: size / 2 + p.x * size / 350,
+          y: size / 2 - p.y * size / 350
+        };
+      }
+      x.beginPath();
+      let t = -Math.PI;
+      let p = to(t);
+      x.moveTo(p.x, p.y);
+      while (t < Math.PI) {
+        t += 0.01;
+        p = to(t);
+        x.lineTo(p.x, p.y);
+      }
+      x.closePath();
+      x.fillStyle = '#FF5CA4';
+      x.fill();
+      const img = new Image();
+      img.src = c.toDataURL();
+      return img;
+    })();
+
+    // Particle pool for the streaming heart
+    const HEART_SETTINGS = {
+      particles: {
+        length: 2000,
+        duration: 2,
+        velocity: 100,
+        effect: -1.3,
+        size: 13,
+      }
+    };
+
+    // Point helper
+    function HPoint(x, y) {
+      this.x = x || 0;
+      this.y = y || 0;
+    }
+    HPoint.prototype.clone = function() { return new HPoint(this.x, this.y); };
+    HPoint.prototype.length = function(len) {
+      if (len === undefined) return Math.sqrt(this.x * this.x + this.y * this.y);
+      this.normalize();
+      this.x *= len;
+      this.y *= len;
+      return this;
+    };
+    HPoint.prototype.normalize = function() {
+      const l = this.length();
+      this.x /= l;
+      this.y /= l;
+      return this;
+    };
+
+    // Heart particle
+    function HParticle() {
+      this.position = new HPoint();
+      this.velocity = new HPoint();
+      this.acceleration = new HPoint();
+      this.age = 0;
+    }
+    HParticle.prototype.initialize = function(x, y, dx, dy) {
+      this.position.x = x;
+      this.position.y = y;
+      this.velocity.x = dx;
+      this.velocity.y = dy;
+      this.acceleration.x = dx * HEART_SETTINGS.particles.effect;
+      this.acceleration.y = dy * HEART_SETTINGS.particles.effect;
+      this.age = 0;
+    };
+    HParticle.prototype.update = function(dt) {
+      this.position.x += this.velocity.x * dt;
+      this.position.y += this.velocity.y * dt;
+      this.velocity.x += this.acceleration.x * dt;
+      this.velocity.y += this.acceleration.y * dt;
+      this.age += dt;
+    };
+    HParticle.prototype.draw = function(context, image) {
+      function ease(t) { return (--t) * t * t + 1; }
+      const size = image.width * ease(this.age / HEART_SETTINGS.particles.duration);
+      context.globalAlpha = bigHeartAlpha * (1 - this.age / HEART_SETTINGS.particles.duration);
+      context.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size);
+    };
+
+    // Particle pool (circular buffer for performance)
+    const heartPool = (function() {
+      const particles = [];
+      let firstActive = 0;
+      let firstFree = 0;
+      const dur = HEART_SETTINGS.particles.duration;
+      const len = HEART_SETTINGS.particles.length;
+
+      for (let i = 0; i < len; i++) particles.push(new HParticle());
+
+      return {
+        add: function(x, y, dx, dy) {
+          particles[firstFree].initialize(x, y, dx, dy);
+          firstFree++;
+          if (firstFree === len) firstFree = 0;
+          if (firstActive === firstFree) firstActive++;
+          if (firstActive === len) firstActive = 0;
+        },
+        update: function(dt) {
+          if (firstActive < firstFree) {
+            for (let i = firstActive; i < firstFree; i++) particles[i].update(dt);
+          }
+          if (firstFree < firstActive) {
+            for (let i = firstActive; i < len; i++) particles[i].update(dt);
+            for (let i = 0; i < firstFree; i++) particles[i].update(dt);
+          }
+          while (particles[firstActive].age >= dur && firstActive !== firstFree) {
+            firstActive++;
+            if (firstActive === len) firstActive = 0;
+          }
+        },
+        draw: function(context, image) {
+          if (firstActive < firstFree) {
+            for (let i = firstActive; i < firstFree; i++) particles[i].draw(context, image);
+          }
+          if (firstFree < firstActive) {
+            for (let i = firstActive; i < len; i++) particles[i].draw(context, image);
+            for (let i = 0; i < firstFree; i++) particles[i].draw(context, image);
+          }
+        }
+      };
+    })();
+
+    let heartTime = null;
+    const heartParticleRate = HEART_SETTINGS.particles.length / HEART_SETTINGS.particles.duration;
+
+    function pointOnHeartScaled(t) {
+      return new HPoint(
+        160 * Math.pow(Math.sin(t), 3),
+        130 * Math.cos(t) - 50 * Math.cos(2*t) - 20 * Math.cos(3*t) - 10 * Math.cos(4*t) + 25
+      );
+    }
+
+    function updateStreamingHeart() {
+      const now = new Date().getTime() / 1000;
+      const dt = now - (heartTime || now);
+      heartTime = now;
+
+      bigHeartTimer += dt;
+
+      // Emit particles along the heart curve
+      if (bigHeartPhase === 'playing') {
+        const amount = heartParticleRate * dt;
+        for (let i = 0; i < amount; i++) {
+          const pos = pointOnHeartScaled(Math.PI - 2 * Math.PI * Math.random());
+          const dir = pos.clone().length(HEART_SETTINGS.particles.velocity);
+          heartPool.add(
+            canvas.width / 2 + pos.x,
+            canvas.height / 2 - pos.y,
+            dir.x, -dir.y
+          );
+        }
+
+        // Play for ~8 seconds then start fading
+        if (bigHeartTimer > 8) {
+          bigHeartPhase = 'fading';
+          bigHeartTimer = 0;
+        }
+      }
+
+      else if (bigHeartPhase === 'fading') {
+        // Still emit but fewer particles, and fade alpha
+        bigHeartAlpha = Math.max(0, 1 - bigHeartTimer / 2.5);
+        const amount = heartParticleRate * dt * bigHeartAlpha;
+        for (let i = 0; i < amount; i++) {
+          const pos = pointOnHeartScaled(Math.PI - 2 * Math.PI * Math.random());
+          const dir = pos.clone().length(HEART_SETTINGS.particles.velocity);
+          heartPool.add(
+            canvas.width / 2 + pos.x,
+            canvas.height / 2 - pos.y,
+            dir.x, -dir.y
+          );
+        }
+
+        if (bigHeartTimer > 3) {
+          bigHeartPhase = 'done';
+        }
+      }
+
+      heartPool.update(dt);
+    }
+
+    function drawStreamingHeart() {
+      if (bigHeartPhase === 'done') return;
+      ctx.save();
+      heartPool.draw(ctx, heartImage);
+      ctx.restore();
+    }
+
+    // ============================================
+    //  STAR FIELD (tiny twinkling dots)
+    // ============================================
+    const stars = [];
+    function createStars() {
+      const count = Math.floor((canvas.width * canvas.height) / 8000);
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height * 0.7,
+          size: 0.3 + Math.random() * 1.2,
+          twinkleSpeed: 0.005 + Math.random() * 0.02,
+          twinkleOffset: Math.random() * Math.PI * 2
+        });
+      }
+    }
+    createStars();
+
+    function drawStars(time) {
+      stars.forEach(s => {
+        const brightness = 0.3 + 0.7 * Math.abs(Math.sin(time * s.twinkleSpeed + s.twinkleOffset));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${brightness * 0.6})`;
+        ctx.fill();
+      });
+    }
+
+    // ============================================
+    //  FIREWORK COLOR PALETTE
+    // ============================================
+    const COLORS = [
+      [255, 105, 180],  // hot pink
+      [255, 23, 68],    // red-pink
+      [255, 64, 129],   // rose
+      [255, 215, 0],    // gold
+      [255, 152, 0],    // warm orange
+      [186, 104, 200],  // purple
+      [255, 82, 82],    // red
+      [255, 182, 193],  // light pink
+      [244, 143, 177],  // soft pink
+      [255, 245, 157],  // pale gold
+    ];
+
+    function randomColor() {
+      return COLORS[Math.floor(Math.random() * COLORS.length)];
+    }
+
+    // ============================================
+    //  PARTICLE CLASS
+    // ============================================
+    class Particle {
+      constructor(x, y, color, vx, vy, decay, gravity, size) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.vx = vx;
+        this.vy = vy;
+        this.alpha = 1;
+        this.decay = decay;
+        this.gravity = gravity;
+        this.size = size;
+        this.trail = [];
+        this.maxTrail = 3;
+      }
+
+      update() {
+        this.trail.push({ x: this.x, y: this.y, alpha: this.alpha * 0.4 });
+        if (this.trail.length > this.maxTrail) this.trail.shift();
+
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vx *= 0.985;
+        this.vy *= 0.985;
+        this.alpha -= this.decay;
+      }
+
+      draw() {
+        // Draw trail
+        this.trail.forEach(t => {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, this.size * 0.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${this.color[0]}, ${this.color[1]}, ${this.color[2]}, ${t.alpha * 0.3})`;
+          ctx.fill();
+        });
+
+        // Draw particle
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgb(${this.color[0]}, ${this.color[1]}, ${this.color[2]})`;
+        ctx.fill();
+
+        // Glow
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${this.color[0]}, ${this.color[1]}, ${this.color[2]}, ${this.alpha * 0.15})`;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      isDead() {
+        return this.alpha <= 0.01;
+      }
+    }
+
+    // ============================================
+    //  FIREWORK CLASS
+    // ============================================
+    class Firework {
+      constructor(startX, targetX, targetY) {
+        this.x = startX;
+        this.y = canvas.height + 10;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.speed = 4 + Math.random() * 3;
+        this.angle = Math.atan2(targetY - this.y, targetX - this.x);
+        this.vx = Math.cos(this.angle) * this.speed;
+        this.vy = Math.sin(this.angle) * this.speed;
+        this.color = randomColor();
+        this.exploded = false;
+        this.particles = [];
+        this.trail = [];
+        this.distanceToTarget = Math.hypot(targetX - startX, targetY - this.y);
+        this.distanceTraveled = 0;
+      }
+
+      update() {
+        if (!this.exploded) {
+          this.trail.push({ x: this.x, y: this.y });
+          if (this.trail.length > 12) this.trail.shift();
+
+          const prevX = this.x;
+          const prevY = this.y;
+          this.x += this.vx;
+          this.y += this.vy;
+          this.distanceTraveled += Math.hypot(this.x - prevX, this.y - prevY);
+
+          if (this.distanceTraveled >= this.distanceToTarget * 0.95) {
+            this.explode();
+          }
+        } else {
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            this.particles[i].update();
+            if (this.particles[i].isDead()) {
+              this.particles.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      explode() {
+        this.exploded = true;
+        const count = 80 + Math.floor(Math.random() * 50);
+        const isMobile = canvas.width < 600;
+        const actualCount = isMobile ? Math.floor(count * 0.6) : count;
+
+        // Choose explosion pattern
+        const pattern = Math.random();
+
+        if (pattern < 0.3) {
+          // Heart-shaped explosion
+          for (let i = 0; i < actualCount; i++) {
+            const t = (i / actualCount) * Math.PI * 2;
+            const heartX = 16 * Math.pow(Math.sin(t), 3);
+            const heartY = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+            const speed = (2 + Math.random() * 2) * 0.3;
+            const angle = Math.atan2(heartY, heartX);
+            const dist = Math.hypot(heartX, heartY) / 16;
+            this.particles.push(new Particle(
+              this.x, this.y, this.color,
+              Math.cos(angle) * dist * speed,
+              Math.sin(angle) * dist * speed,
+              0.008 + Math.random() * 0.012,
+              0.02,
+              1 + Math.random() * 1.5
+            ));
+          }
+        } else {
+          // Circular burst
+          for (let i = 0; i < actualCount; i++) {
+            const angle = (Math.PI * 2 * i) / actualCount + (Math.random() - 0.5) * 0.3;
+            const speed = 1.5 + Math.random() * 4;
+            this.particles.push(new Particle(
+              this.x, this.y, this.color,
+              Math.cos(angle) * speed,
+              Math.sin(angle) * speed,
+              0.007 + Math.random() * 0.014,
+              0.025,
+              1 + Math.random() * 2
+            ));
+          }
+        }
+      }
+
+      draw() {
+        if (!this.exploded) {
+          // Draw rising trail
+          for (let i = 0; i < this.trail.length; i++) {
+            const a = (i / this.trail.length) * 0.5;
+            ctx.beginPath();
+            ctx.arc(this.trail[i].x, this.trail[i].y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${this.color[0]}, ${this.color[1]}, ${this.color[2]}, ${a})`;
+            ctx.fill();
+          }
+          // Draw firework head
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgb(${this.color[0]}, ${this.color[1]}, ${this.color[2]})`;
+          ctx.fill();
+        } else {
+          this.particles.forEach(p => p.draw());
+        }
+      }
+
+      isDead() {
+        return this.exploded && this.particles.length === 0;
+      }
+    }
+
+    // ============================================
+    //  FIREWORK MANAGER
+    // ============================================
+    let fireworks = [];
+    const MAX_FIREWORKS = 8;
+
+    function launchFirework(targetX, targetY) {
+      if (fireworks.length >= MAX_FIREWORKS) return;
+      const startX = targetX !== undefined
+        ? targetX + (Math.random() - 0.5) * 100
+        : Math.random() * canvas.width;
+      const tx = targetX !== undefined ? targetX : startX + (Math.random() - 0.5) * 80;
+      const ty = targetY !== undefined
+        ? targetY
+        : canvas.height * 0.08 + Math.random() * canvas.height * 0.35;
+      fireworks.push(new Firework(startX, tx, ty));
+    }
+
+    // Auto-launch
+    function scheduleAutoLaunch() {
+      const delay = 600 + Math.random() * 1400;
+      setTimeout(() => {
+        launchFirework();
+        scheduleAutoLaunch();
+      }, delay);
+    }
+
+    // ============================================
+    //  BACKGROUND MUSIC - "Give Me Your Forever"
+    //  by Zack Tabudlo (local .mp3 file)
+    // ============================================
+    const bgMusic = new Audio('Give Me Your Forever.mp3');
+    bgMusic.loop = true;
+    bgMusic.volume = 0.6;
+    let musicPlaying = false;
+
+    function startMusic() {
+      if (musicPlaying) return;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          musicPlaying = true;
+          // Hide the "tap to play music" hint
+          const hint = document.getElementById('musicHint');
+          if (hint) hint.classList.add('hidden');
+          // Show the pulsing music note
+          const playing = document.getElementById('musicPlaying');
+          if (playing) playing.classList.add('visible');
+        }).catch(() => {
+          // Autoplay blocked — will retry on next user interaction
+          musicPlaying = false;
+        });
+      }
+    }
+
+    // Try autoplay immediately on page load
+    startMusic();
+
+    // Also try on any user interaction (fallback if autoplay was blocked)
+    function onFirstInteraction() {
+      startMusic();
+    }
+
+    // Click / tap to launch fireworks + start music
+    document.addEventListener('click', (e) => {
+      onFirstInteraction();
+      const count = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          launchFirework(
+            e.clientX + (Math.random() - 0.5) * 120,
+            e.clientY + (Math.random() - 0.5) * 60
+          );
+        }, i * 150);
+      }
+    });
+
+    // Touch support
+    document.addEventListener('touchstart', (e) => {
+      onFirstInteraction();
+      const touch = e.touches[0];
+      const count = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          launchFirework(
+            touch.clientX + (Math.random() - 0.5) * 120,
+            touch.clientY + (Math.random() - 0.5) * 60
+          );
+        }, i * 150);
+      }
+    }, { passive: true });
+
+    // ============================================
+    //  MAIN ANIMATION LOOP
+    // ============================================
+    let animationTime = 0;
+    let mainContentStarted = false;
+
+    function animate() {
+      animationTime++;
+
+      // Semi-transparent overlay for trail effect
+      const fadeSpeed = bigHeartPhase === 'playing' ? 0.08 : 0.18;
+      ctx.fillStyle = `rgba(5, 5, 16, ${fadeSpeed})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Redraw faint stars
+      if (animationTime % 3 === 0) {
+        drawStars(animationTime);
+      }
+
+      // Big streaming heart animation
+      if (bigHeartPhase !== 'done') {
+        updateStreamingHeart();
+        drawStreamingHeart();
+      }
+
+      // Start the main content (fireworks, scene, message) after heart is done
+      if (bigHeartPhase === 'done' && !mainContentStarted) {
+        mainContentStarted = true;
+        startMainContent();
+      }
+
+      // Update and draw fireworks (only after heart is done or exploding)
+      if (bigHeartPhase === 'done' || bigHeartPhase === 'exploding') {
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          fireworks[i].update();
+          fireworks[i].draw();
+          if (fireworks[i].isDead()) {
+            fireworks.splice(i, 1);
+          }
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // ============================================
+    //  FLOATING HEARTS
+    // ============================================
+    function createHearts() {
+      const container = document.getElementById('heartsContainer');
+      const colors = ['#ff6b9d', '#ff1744', '#ff4081', '#e91e63', '#f48fb1',
+                       '#ff80ab', '#ff5252', '#ff8a80', '#ffcdd2', '#ff69b4'];
+      const isMobile = window.innerWidth < 600;
+      const count = isMobile ? 15 : 25;
+
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = '\u2764';
+        heart.style.left = Math.random() * 100 + '%';
+        const size = 14 + Math.random() * 30;
+        heart.style.fontSize = size + 'px';
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+        const duration = 7 + Math.random() * 8;
+        heart.style.animationDuration = duration + 's';
+        heart.style.animationDelay = Math.random() * 12 + 's';
+        const opacity = 0.25 + Math.random() * 0.5;
+        heart.style.setProperty('--heart-opacity', opacity);
+        heart.style.opacity = '0';
+        container.appendChild(heart);
+      }
+    }
+
+    // ============================================
+    //  TYPEWRITER EFFECT
+    // ============================================
+    function typewriterEffect() {
+      const element = document.getElementById('loveMessage');
+      const cursor = element.querySelector('.cursor');
+      let index = 0;
+
+      function type() {
+        if (index < VALENTINE_MESSAGE.length) {
+          const textNode = document.createTextNode(VALENTINE_MESSAGE.charAt(index));
+          element.insertBefore(textNode, cursor);
+          index++;
+          const delay = VALENTINE_MESSAGE.charAt(index - 1) === '.' ? 300 :
+                        VALENTINE_MESSAGE.charAt(index - 1) === ',' ? 150 :
+                        40 + Math.random() * 30;
+          setTimeout(type, delay);
+        } else {
+          // Remove cursor after typing is done, show signature
+          setTimeout(() => {
+            cursor.style.display = 'none';
+            document.getElementById('signature').textContent = SIGNATURE_TEXT;
+            document.getElementById('signature').classList.add('visible');
+          }, 800);
+        }
+      }
+
+      setTimeout(type, 2800);
+    }
+
+    // ============================================
+    //  START MAIN CONTENT (after big heart finishes)
+    // ============================================
+    function startMainContent() {
+      // Show the scene, hearts, and message (they were hidden)
+      document.querySelector('.scene').classList.add('active');
+      document.querySelector('.message-overlay').classList.add('active');
+      document.querySelector('.hearts-container').classList.add('active');
+      document.querySelector('.click-hint').classList.add('active');
+
+      // Set title
+      document.getElementById('title').textContent = TITLE_TEXT;
+
+      // Create floating hearts
+      createHearts();
+
+      // Start typewriter
+      typewriterEffect();
+
+      // Launch fireworks with a burst to celebrate
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => launchFirework(), i * 200);
+      }
+      setTimeout(scheduleAutoLaunch, 1200);
+    }
+
+    // ============================================
+    //  INITIALIZE
+    // ============================================
+    function init() {
+      // Draw initial background
+      drawBackground();
+      drawStars(0);
+
+      // Start the animation loop (big heart plays first)
+      animate();
+    }
+
+    // Handle window resize for stars
+    window.addEventListener('resize', () => {
+      stars.length = 0;
+      createStars();
+      resizeCanvas();
+    });
+
+    init();
+  </script>
+</body>
+</html>
